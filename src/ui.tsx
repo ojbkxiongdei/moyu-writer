@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { X, type LucideIcon } from 'lucide-react'
 import type { Card } from './model'
 
+import type { PeopleView } from './People'
 export type Pane =
   | 'shelf'
   | 'settings'
@@ -12,6 +13,7 @@ export type Pane =
   | 'trash'
   | 'addVolume'
   | 'addBook'
+  | { type: 'people'; view: PeopleView; id?: string }
   | { type: 'chapter' | 'volume' | 'addChapter' | 'book'; id: string }
   | { type: 'card'; card: Card }
 export type Open = (pane: Pane | null) => void
@@ -155,6 +157,7 @@ export function Menu({
 }
 
 export function Avatar({ card }: { card: Card }) {
+  if (card.portrait) return <img className="avatar" alt="" src={card.portrait} draggable={false} />
   return (
     <span aria-hidden className={'avatar face' + card.avatar}>
       {card.avatar === undefined ? card.name.slice(0, 1) : null}

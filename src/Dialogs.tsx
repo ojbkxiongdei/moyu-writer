@@ -11,7 +11,9 @@ import {
   ArrowUp,
   Trash2,
 } from 'lucide-react'
-import { Avatar, Dialog, IconButton, type Open, type Pane, type Jump } from './ui'
+import { People } from './People'
+import { ProfileForm } from './Forms'
+import { Dialog, IconButton, type Open, type Pane, type Jump } from './ui'
 import { Cover } from './Panels'
 import { prefs } from './Writer'
 import { addBook, change, editBook, editChapter, useLibrary } from './library'
@@ -229,23 +231,8 @@ function CardEditor({ card, b, close }: { card: Card; b: Book; close: () => void
         save()
       }}
     >
-      {card.kind === '角色' && (
-        <div className="portraits">
-          {[undefined, 0, 1, 2, 3].map((avatar, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={i ? '头像 ' + i : '使用首字'}
-              aria-pressed={avatar === item.avatar}
-              onClick={() => setItem({ ...item, avatar })}
-            >
-              <Avatar card={{ ...item, name: item.name || '名', avatar }} />
-            </button>
-          ))}
-        </div>
-      )}
       <label>
-        {card.kind === '角色' ? '姓名' : '标题'}
+        标题
         <input
           data-first
           type="text"
@@ -258,14 +245,14 @@ function CardEditor({ card, b, close }: { card: Card; b: Book; close: () => void
       <label>
         标签
         <input
-          placeholder={card.kind === '角色' ? '如 主角、配角' : '可选'}
+          placeholder="可选"
           value={item.tag}
           maxLength={18}
           onChange={(e) => setItem({ ...item, tag: e.target.value })}
         />
       </label>
       <label>
-        {card.kind === '角色' ? '人物小传' : '内容'}
+        内容
         <textarea
           rows={6}
           value={item.note}
@@ -429,7 +416,7 @@ function Manage(props: Props) {
   const { library } = useLibrary()
   const close = () => open(null)
   const type = typeof pane === 'string' ? pane : pane.type
-  const id = typeof pane === 'object' && 'id' in pane ? pane.id : ''
+  const id = typeof pane === 'object' && 'id' in pane ? (pane.id ?? '') : ''
   const chapter = b.chapters.find((c) => c.id === id)
   const volume = b.volumes.find((v) => v.id === id)
   const book = library.books.find((b) => b.id === id)
@@ -642,12 +629,21 @@ const titles = {
 export function Dialogs(props: Props) {
   const { pane, open } = props
   const close = () => open(null)
+  if (typeof pane === 'object' && pane.type === 'people')
+    return <People b={props.b} jump={props.jump} close={close} id={pane.id} initial={pane.view} />
   const type = typeof pane === 'string' ? pane : pane.type
   const card = typeof pane === 'object' && pane.type === 'card' ? pane.card : null
   const title = card ? (card.name ? '编辑' : '添加') + card.kind : titles[type]
   return (
-    <Dialog key={type} title={title} close={close} wide={type === 'history' || type === 'search'}>
-      {card ? (
+    <Dialog
+      key={type}
+      title={title}
+      close={close}
+      wide={type === 'history' || type === 'search' || card?.kind === '角色'}
+    >
+      {card?.kind === '角色' ? (
+        <ProfileForm b={props.b} card={card} done={close} />
+      ) : card ? (
         <CardEditor card={card} b={props.b} close={close} />
       ) : type === 'history' ? (
         <History {...props} />

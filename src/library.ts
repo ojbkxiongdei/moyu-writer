@@ -1,7 +1,7 @@
 import { openDB } from 'idb'
 import { useSyncExternalStore } from 'react'
 import { defaults, type Library, type Book, type Chapter } from './model'
-import { example } from './sample'
+import { example, withExampleProfiles } from './sample'
 
 type Index = Omit<Library, 'books'> & {
   revision: number
@@ -39,7 +39,8 @@ export async function start() {
       index.books.map(async (b) => {
         const chapters: Chapter[] = await Promise.all(b.chapters.map((id) => tx.store.get(id)))
         if (!chapters.every(Boolean)) throw Error('Missing chapter')
-        return { ...b, chapters }
+        const book = { ...b, chapters, relations: b.relations ?? [] }
+        return b.relations === undefined ? withExampleProfiles(book) : book
       }),
     )
     saved = { books, active: index.active, settings: index.settings }

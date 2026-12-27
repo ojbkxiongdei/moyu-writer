@@ -1,4 +1,4 @@
-import { newBook, newChapter, uid } from './model'
+import { newBook, newChapter, uid, type Book } from './model'
 
 const night = `雨是从入夜时分开始下的。
 起初只是零星的几滴，打在客栈后院那株老槐树的叶子上，沙沙作响。到了二更天，雨势渐密，整座临安城便笼在了一片朦胧的水雾里。
@@ -131,5 +131,69 @@ export function example() {
       note: '一个活扣，两个死扣，指前方有埋伏。在渡口再次出现。',
     },
   ]
-  return b
+  return withExampleProfiles(b)
+}
+
+// 只补充可识别的示例人物，已有作者资料优先。
+export function withExampleProfiles(b: Book): Book {
+  const profiles = [
+    {
+      name: '沈砚舟',
+      aliases: '砚舟、沈公子',
+      age: '22',
+      identity: '临安渡船人',
+      faction: '清波渡',
+      traits: '沉着、重诺，不轻信他人',
+      motive: '找到失踪三年的父亲，查清漕运旧案。',
+    },
+    {
+      name: '苏晚棠',
+      aliases: '苏姑娘',
+      age: '21',
+      identity: '听雨楼少主',
+      faction: '听雨楼',
+      traits: '心思缜密，临危果断',
+      motive: '查明账册背后的秘密，保护听雨楼。',
+    },
+    {
+      name: '顾长风',
+      aliases: '顾统领',
+      age: '54',
+      identity: '前禁军统领',
+      faction: '旧禁军',
+      traits: '谨慎、念旧，深藏不露',
+      motive: '守住对故友的承诺。',
+    },
+    {
+      name: '阿梨',
+      aliases: '',
+      age: '19',
+      identity: '江湖探子',
+      faction: '清波渡',
+      traits: '机敏、爽朗，轻功出众',
+      motive: '查清渡口埋伏的来历。',
+    },
+  ]
+  const people = profiles.map((p, i) =>
+    b.cards.find((c) => c.kind === '角色' && c.name === p.name && c.avatar === i),
+  )
+  if (!b.cover || b.title !== '长夜行舟' || people.some((c) => !c)) return b
+  const rel = (from: number, to: number, label: string, note: string, directed = false) => ({
+    id: uid(),
+    from: people[from]!.id,
+    to: people[to]!.id,
+    label,
+    note,
+    directed,
+  })
+  return {
+    ...b,
+    cards: b.cards.map((c) => ({ ...profiles[people.indexOf(c)], ...c })),
+    relations: [
+      rel(0, 1, '同行', '一封雨夜来信让两人结伴查案。'),
+      rel(2, 0, '照拂', '顾长风受故友所托，将白玉佩交还沈砚舟。', true),
+      rel(0, 3, '青梅竹马', '二人以红绳上的结传递消息。'),
+      rel(1, 2, '盟友', '一起查验藏在船舱里的密令。'),
+    ],
+  }
 }

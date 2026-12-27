@@ -29,6 +29,27 @@ const cardSchema = z.object({
   tag: str,
   note: str,
   avatar: z.number().int().min(0).max(3).optional(),
+  portrait: str
+    .max(180000)
+    .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/)
+    .optional(),
+  aliases: str.optional(),
+  age: str.optional(),
+  identity: str.optional(),
+  faction: str.optional(),
+  traits: str.optional(),
+  motive: str.optional(),
+  position: z
+    .object({ x: z.number().min(-100000).max(100000), y: z.number().min(-100000).max(100000) })
+    .optional(),
+})
+const relationSchema = z.object({
+  id: str,
+  from: str,
+  to: str,
+  label: str.trim().min(1).max(30),
+  directed: z.boolean(),
+  note: str,
 })
 const bookSchema = z.object({
   id: str,
@@ -38,11 +59,13 @@ const bookSchema = z.object({
   volumes: z.array(z.object({ id: str, title: str })).min(1),
   chapters: z.array(chapterSchema).min(1),
   cards: z.array(cardSchema),
+  relations: z.array(relationSchema).default([]),
   goal: z.number().int().positive().max(9999999),
   outline: str,
 })
 export type Book = z.infer<typeof bookSchema>
 export type Card = z.infer<typeof cardSchema>
+export type Relation = z.infer<typeof relationSchema>
 export type Chapter = z.infer<typeof chapterSchema>
 export type Snapshot = z.infer<typeof snapshot>
 export type Preferences = {
@@ -107,6 +130,7 @@ export function newBook(title: string): Book {
     active: chapter.id,
     cover: false,
     cards: [],
+    relations: [],
     goal: 2000,
     outline: '',
   }
@@ -193,7 +217,21 @@ function fromBackup(text: string) {
     c.count = size(c.text)
     c.history.forEach((h) => (h.html = clean(h.html)))
   }
-  book.cards.forEach((c) => (c.id = uid()))
+  const people = new Map<string, string>()
+  for (const card of book.cards) {
+    const id = uid()
+    if (card.kind === '角色') {
+      if (people.has(card.id)) throw Error('重复的人物编号')
+      people.set(card.id, id)
+    }
+    card.id = id
+  }
+  for (const edge of book.relations) {
+    const from = people.get(edge.from)
+    const to = people.get(edge.to)
+    if (!from || !to || from === to) throw Error('无效的人物关系')
+    Object.assign(edge, { id: uid(), from, to })
+  }
   return { ...book, id: uid(), active: active.id }
 }
 

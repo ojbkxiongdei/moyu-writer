@@ -1,0 +1,990 @@
+/* 写作台入口与人物库 */
+.peopleBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 3px;
+  padding: 3px;
+  background: var(--tint);
+  border-radius: 9px;
+}
+.peopleBar button {
+  font-size: 13px;
+  font-weight: 500;
+  gap: 4px;
+  padding: 0 4px;
+  flex: 1;
+  color: var(--accent);
+}
+.peopleBar button:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--accent);
+}
+.peopleBar svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.refBody:has(.peopleBar) {
+  padding-top: 14px;
+}
+dialog.studio {
+  max-width: min(1120px, 95vw);
+  max-height: 92dvh;
+  width: 100%;
+  height: min(790px, 88dvh);
+  overflow: hidden;
+}
+.studioBody {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.studioTop {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--stroke);
+  padding: 17px 22px;
+  flex: none;
+}
+.studioName {
+  min-width: 0;
+}
+.studioName > svg {
+  color: var(--accent);
+  height: 22px;
+  width: 22px;
+}
+.studioName h2 {
+  flex: none;
+}
+.studioName span {
+  color: var(--sub);
+}
+.studioName i:empty {
+  margin: 0 2px;
+}
+.studioTop nav,
+.edgeDirection {
+  display: flex;
+  gap: 4px;
+  background: var(--hover);
+  padding: 4px;
+  border-radius: 10px;
+}
+.studioTop nav button,
+.edgeDirection button {
+  padding: 0 14px;
+  min-height: 34px;
+  color: var(--soft);
+  font-size: 14px;
+  gap: 6px;
+}
+.studioTop nav button[aria-pressed='true'],
+.edgeDirection button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--bg);
+  box-shadow: 0 1px 5px #29245516;
+  font-weight: 550;
+}
+.studioTop nav button svg {
+  width: 16px;
+  height: 16px;
+}
+.studioActions {
+  justify-self: end;
+}
+.studio .alert {
+  font-size: 13px;
+  padding: 5px;
+}
+.peopleGrid,
+.graphView {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.roster {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--stroke);
+  background: var(--panel);
+  padding: 22px 14px 0;
+  min-width: 0;
+}
+.searchPeople {
+  position: relative;
+  margin: 0 4px;
+}
+.searchPeople svg {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  color: var(--sub);
+  width: 16px;
+}
+.searchPeople input[type='search']:not(.titleLine input) {
+  padding: 9px 10px 9px 35px;
+}
+.rosterHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 12px 8px 8px;
+  color: var(--sub);
+}
+.rosterHead label {
+  gap: 4px;
+  min-height: 30px;
+}
+.rosterHead svg {
+  width: 14px;
+}
+.rosterHead select {
+  max-width: 92px;
+  font-size: 13px;
+  padding: 2px 0;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+.personRows {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  gap: 6px;
+  padding-bottom: 15px;
+}
+.personRows button {
+  justify-content: start;
+  padding: 13px;
+  gap: 12px;
+  min-height: 74px;
+  border-radius: 11px;
+}
+.personRows button .avatar {
+  width: 44px;
+  height: 44px;
+}
+.personRows button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.personRows button svg {
+  width: 16px;
+  visibility: hidden;
+}
+.personRows button[aria-pressed='true'] svg {
+  visibility: visible;
+}
+.personRows button b {
+  font-size: 15px;
+}
+.personRows button small {
+  margin-top: 3px;
+  font-size: 12px;
+}
+.peopleEmpty {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  flex: 1;
+  text-align: center;
+  padding: 35px;
+}
+.peopleEmpty > svg {
+  color: var(--accent);
+  width: 42px;
+  height: 42px;
+  stroke-width: 1.35;
+}
+.peopleEmpty p {
+  color: var(--soft);
+}
+.sheet,
+.graphInfo,
+.chainScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sheet {
+  padding: 24px 32px 38px;
+}
+.profileHero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 25px;
+  border: 1px solid var(--stroke);
+  border-radius: 15px;
+  background:
+    linear-gradient(
+      95deg,
+      var(--panel) 13%,
+      color-mix(in srgb, var(--panel) 90%, transparent) 50%,
+      transparent 100%
+    ),
+    url('/art/hills.webp') center 77% / cover;
+}
+[data-theme='dark'] .profileHero {
+  background:
+    linear-gradient(95deg, var(--panel), #24243bb8),
+    url('/art/hills.webp') center 77% / cover;
+}
+.profileHero .avatar {
+  width: 88px;
+  height: 88px;
+  font-size: 32px;
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 4px 16px #211f481f;
+}
+.profileHero h2 {
+  font-size: 24px;
+  font-family: var(--serif);
+  overflow-wrap: anywhere;
+  letter-spacing: 1px;
+}
+.profileHero p {
+  font-size: 14px;
+  color: var(--soft);
+  margin-top: 5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.profileHero .outline {
+  align-self: flex-start;
+  flex: none;
+}
+.lineName {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sheet section,
+.graphInfo section {
+  margin: 22px 0 0;
+  padding: 19px 2px 0;
+  border-top: 1px solid var(--stroke);
+}
+.sheet .biography {
+  border: 0;
+  padding: 0 2px;
+}
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 8px;
+}
+.sectionHeading > svg {
+  color: var(--accent);
+}
+.sectionHeading h3 {
+  font-size: 16px;
+}
+.sectionHeading span {
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.sectionHeading button {
+  gap: 4px;
+  padding: 0 4px;
+  font-size: 13px;
+}
+.sectionHeading button svg {
+  width: 16px;
+}
+.biography p {
+  margin: 7px 0;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--soft);
+}
+.biography b {
+  margin-right: 16px;
+  color: var(--ink);
+  font-weight: 550;
+}
+.linkRow {
+  display: flex;
+  align-items: center;
+  padding: 3px 0;
+  gap: 3px;
+}
+.linkRow .avatar {
+  width: 38px;
+  height: 38px;
+}
+.linkRow .grow,
+.pathPerson {
+  text-align: left;
+}
+.linkRow button.grow {
+  justify-content: start;
+  padding: 6px 6px 6px 0;
+  gap: 13px;
+}
+.linkRow b {
+  font-weight: 550;
+}
+.linkRow small {
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 3px;
+  line-height: 1.5;
+}
+.linkRow .icon svg {
+  width: 15px;
+  color: var(--sub);
+}
+.relationBadge {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--tint);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 12px;
+  max-width: 55%;
+}
+.relationBadge svg {
+  width: 14px;
+  height: 14px;
+}
+.appearances > small {
+  margin-bottom: 10px;
+}
+.appearance {
+  display: flex;
+  width: 100%;
+  padding: 10px 8px;
+  text-align: left;
+  gap: 6px;
+}
+.appearance svg {
+  color: var(--sub);
+}
+.appearance b {
+  font-weight: 550;
+}
+.appearance small {
+  margin-top: 4px;
+  white-space: nowrap;
+  line-height: 1.75;
+}
+.appearance mark {
+  color: var(--accent);
+  background: var(--tint);
+}
+.personFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.personFields label:not(.row) {
+  min-width: 0;
+  margin-bottom: 13px;
+}
+.profileForm .portraits {
+  flex-wrap: wrap;
+}
+.profileForm .portraits .uploadFace {
+  color: var(--accent);
+  background: var(--tint);
+  width: 52px;
+  height: 52px;
+}
+.profileForm .portraits .uploadFace img {
+  width: 46px;
+  height: 46px;
+}
+.removeWarning {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--danger);
+  font-size: 13px;
+  align-items: center;
+  gap: 4px;
+}
+.profileForm .actions,
+.edgeForm .actions {
+  position: sticky;
+  bottom: -1px;
+  background: var(--bg);
+  padding: 10px 0;
+  margin-top: 12px;
+  box-shadow: 0 -6px 10px -8px #2c266930;
+}
+.profileForm .actions .primary,
+.edgeForm .actions .primary {
+  flex: none;
+}
+.pair {
+  gap: 9px;
+  margin: 0 0 15px;
+}
+.pair select {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  width: 0;
+  text-overflow: ellipsis;
+}
+.pair button {
+  flex: none;
+  color: var(--accent);
+}
+.edgeDirection {
+  margin-bottom: 19px;
+}
+.edgeDirection button {
+  flex: 1;
+}
+.presets {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: -6px 0 18px;
+}
+.presets button {
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  color: var(--soft);
+  font-size: 13px;
+  min-height: 30px;
+}
+
+/* 图谱与路径 */
+.graphView {
+  grid-template-columns: minmax(0, 1fr) clamp(285px, 29%, 348px);
+}
+.graphInfo {
+  border-left: 1px solid var(--stroke);
+  padding: 24px 19px;
+}
+.graphInfo .personLinks {
+  margin-top: 11px;
+  padding-top: 14px;
+}
+.graphInfo .linkRow button.grow {
+  gap: 9px;
+}
+.graphInfo .linkRow .avatar {
+  width: 34px;
+  height: 34px;
+}
+.graphInfo .linkRow small {
+  font-size: 12px;
+}
+.graphInfo > .link {
+  font-size: 13px;
+  margin: 6px 0 0 47px;
+  padding: 0 6px;
+}
+.graphInfo > .link svg {
+  width: 14px;
+}
+.graphCounts {
+  margin-bottom: 14px;
+  color: var(--sub);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.graphCounts label {
+  gap: 4px;
+  font-size: 12px;
+  min-height: 28px;
+  cursor: pointer;
+}
+.graphCounts input {
+  margin: 0;
+  cursor: pointer;
+}
+.graphFocus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.graphFocus select {
+  font-weight: 550;
+  min-width: 0;
+  font-size: 16px;
+}
+.network {
+  --active: color-mix(in srgb, var(--accent) 78%, var(--bg));
+  --quiet: color-mix(in srgb, var(--sub) 59%, var(--bg));
+  background:
+    radial-gradient(var(--border) 0.8px, transparent 1px) center/18px 18px,
+    var(--panel);
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.network:active {
+  cursor: grabbing;
+}
+.netLayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.netLayer > svg {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.network .vertex {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  touch-action: none;
+  cursor: grab;
+}
+.network .vertex:active {
+  cursor: grabbing;
+}
+.network .vertex .avatar {
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--bg);
+  box-shadow:
+    0 0 0 1.5px var(--border),
+    0 4px 15px #26223d17;
+  font-size: 26px;
+}
+.network .vertex:hover .avatar,
+.network .vertex[aria-pressed='true'] .avatar {
+  box-shadow:
+    0 0 0 2.5px var(--accent),
+    0 0 0 10px color-mix(in srgb, var(--fill) 14%, transparent),
+    0 5px 16px #39276626;
+}
+.network .vertex b {
+  position: absolute;
+  top: calc(100% + 10px);
+  background: var(--bg);
+  padding: 3px 11px;
+  font-size: 14px;
+  max-width: 140px;
+  border-radius: 18px;
+  border: 1px solid var(--stroke);
+  letter-spacing: 0.3px;
+}
+.network .vertex[aria-pressed='true'] b {
+  color: white;
+  background: var(--fill);
+  border-color: transparent;
+}
+.network .edgeLabel {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 29px;
+  font-size: 13px;
+  gap: 4px;
+  padding: 0 10px;
+  color: var(--soft);
+  box-shadow: 0 1px 5px #1e205410;
+  max-width: 110px;
+}
+.network .edgeLabel.hot {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--bg));
+}
+.graphTools {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  bottom: 15px;
+  left: 18px;
+  background: var(--bg);
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 3px 10px #2415580a;
+}
+.graphTools span {
+  font-size: 12px;
+  color: var(--sub);
+  padding: 0 4px;
+  min-width: 45px;
+  text-align: center;
+}
+.netHint {
+  position: absolute;
+  bottom: 24px;
+  right: 20px;
+  color: var(--sub);
+  font-size: 12px;
+  pointer-events: none;
+}
+.chainScroll {
+  flex: 1;
+  background: var(--panel);
+}
+.chainPanel {
+  max-width: 700px;
+  padding: 36px 24px;
+  margin: 0 auto;
+}
+.chainPanel .pair {
+  margin-bottom: 24px;
+  gap: 18px;
+}
+.chainIntro {
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.chainRoute {
+  margin-top: 24px;
+}
+.pathPerson {
+  width: 100%;
+  justify-content: start;
+  padding: 13px 20px;
+  gap: 14px;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--stroke);
+}
+.pathPerson .avatar {
+  width: 46px;
+  height: 46px;
+}
+.pathPerson b {
+  font-size: 16px;
+  flex-shrink: 0;
+  max-width: 44%;
+}
+.pathPerson svg {
+  margin-left: auto;
+  color: var(--sub);
+}
+.pathEdge {
+  position: relative;
+  display: flex;
+  justify-content: start;
+  min-height: 88px;
+  margin: 0 0 0 20px;
+  padding: 14px 14px 14px 58px;
+  gap: 14px;
+  text-align: left;
+  width: calc(100% - 20px);
+  color: var(--soft);
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pathEdge b {
+  color: var(--accent);
+  flex-shrink: 0;
+  max-width: 34%;
+  font-size: 14px;
+}
+.pathEdge:before {
+  content: '';
+  position: absolute;
+  left: 23px;
+  top: 0;
+  bottom: 0;
+  background: var(--active, var(--accent));
+  width: 1px;
+}
+.pathEdge svg:first-child {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  background: var(--tint);
+  border-radius: 50%;
+  color: var(--accent);
+  width: 29px;
+  height: 29px;
+  padding: 5px;
+}
+.pathEdge svg:last-child {
+  margin-left: auto;
+  color: var(--sub);
+  width: 15px;
+}
+@media (max-width: 965px) {
+  .studioTop {
+    padding: 14px;
+    gap: 8px;
+  }
+  .studioTop nav button {
+    padding: 0 9px;
+  }
+  .studioName span,
+  .studioName i {
+    display: none;
+  }
+  .sheet {
+    padding: 18px 20px;
+  }
+  .profileHero {
+    padding: 18px;
+    gap: 15px;
+  }
+  .profileHero .avatar {
+    width: 70px;
+    height: 70px;
+  }
+  .peopleGrid {
+    grid-template-columns: 235px minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  dialog.studio {
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .studioTop {
+    grid-template-columns: 1fr auto;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .studioTop nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .studioTop nav button {
+    flex: 1;
+    font-size: 13px;
+    min-height: 36px;
+    padding: 0;
+    gap: 4px;
+  }
+  .studioTop .primary {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .studioName {
+    gap: 6px;
+  }
+  .studioName h2 {
+    font-size: 17px;
+  }
+  .studioName > svg {
+    width: 18px;
+  }
+  .studioActions {
+    gap: 6px;
+  }
+  .peopleGrid,
+  .graphView {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .roster {
+    flex-shrink: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--stroke);
+    padding: 11px 14px 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .rosterHead,
+  .searchPeople {
+    margin: 0;
+  }
+  .rosterHead span {
+    display: none;
+  }
+  .rosterHead select {
+    max-width: 73px;
+  }
+  .personRows {
+    grid-column: 1/-1;
+    flex-direction: row;
+    padding-bottom: 0;
+  }
+  .personRows button {
+    padding: 6px 10px;
+    flex: none;
+    min-height: 48px;
+    gap: 6px;
+    max-width: 150px;
+  }
+  .personRows button small,
+  .personRows button svg {
+    display: none;
+  }
+  .personRows button .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+  .personRows button b {
+    font-size: 13px;
+  }
+  .sheet {
+    flex: 1;
+    min-height: 170px;
+    padding: 15px 16px 42px;
+  }
+  .profileHero {
+    position: relative;
+    align-items: start;
+    padding: 15px 12px;
+    gap: 12px;
+  }
+  .profileHero .avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 20px;
+  }
+  .profileHero .lineName {
+    padding-right: 33px;
+    gap: 6px;
+  }
+  .profileHero h2 {
+    font-size: 19px;
+  }
+  .profileHero p {
+    font-size: 13px;
+  }
+  .profileHero .outline {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    padding: 0 6px;
+    min-height: 32px;
+  }
+  .profileHero .outline span {
+    display: none;
+  }
+  .profileHero .outline svg {
+    width: 15px;
+  }
+  .sheet section {
+    margin-top: 13px;
+    padding-top: 13px;
+  }
+  .sheet .biography {
+    margin-top: 3px;
+  }
+  .profileForm .portraits {
+    gap: 4px;
+  }
+  .profileForm .portraits .uploadFace {
+    width: 40px;
+    height: 40px;
+  }
+  .profileForm .portraits .uploadFace img {
+    width: 34px;
+    height: 34px;
+  }
+  .personFields {
+    gap: 0 10px;
+  }
+  .personFields label:not(.row) {
+    margin-bottom: 10px;
+  }
+  .graphView .network {
+    flex: none;
+    height: clamp(280px, 44dvh, 430px);
+  }
+  .netHint {
+    display: none;
+  }
+  .graphTools {
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px;
+  }
+  .graphInfo {
+    flex: 1;
+    min-height: 190px;
+    padding: 15px;
+    border-top: 1px solid var(--stroke);
+    border-left: none;
+  }
+  .graphCounts {
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .graphFocus .avatar {
+    width: 40px;
+    height: 40px;
+  }
+  .graphInfo > .link {
+    margin: 5px 0 0;
+  }
+  .graphInfo .personLinks {
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+  .chainPanel {
+    padding: 18px 14px;
+  }
+  .chainPanel .pair {
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .pathPerson {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .pathEdge {
+    padding: 12px 4px 12px 46px;
+    gap: 4px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px;
+    min-height: 80px;
+    margin-left: 14px;
+  }
+  .pathEdge b {
+    grid-column: 1;
+    max-width: 100%;
+  }
+  .pathEdge span {
+    grid-row: 2;
+  }
+  .pathEdge svg:last-child {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+}
+@media (max-width: 760px) {
+  .network .vertex b {
+    font-size: 19px;
+  }
+  .network .edgeLabel {
+    font-size: 18px;
+    min-height: 34px;
+  }
+}

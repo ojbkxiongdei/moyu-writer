@@ -15,6 +15,9 @@ import {
   Target,
   Settings2,
   Users,
+  Network,
+  Route,
+  ContactRound,
   Trash2,
   LibraryBig,
   BookMarked,
@@ -204,6 +207,22 @@ export function Reference({ b, c, close, open, jump }: Props & { jump: Jump }) {
         })}
       </div>
       <div className="refBody">
+        {tab === '角色' && (
+          <div className="peopleBar">
+            <button onClick={() => open({ type: 'people', view: '人物档案' })}>
+              <ContactRound />
+              人物库
+            </button>
+            <button onClick={() => open({ type: 'people', view: '关系图谱' })}>
+              <Network />
+              关系图
+            </button>
+            <button onClick={() => open({ type: 'people', view: '关系链' })}>
+              <Route />
+              关系链
+            </button>
+          </div>
+        )}
         {tab === '章纲' ? (
           <>
             <label>
@@ -237,7 +256,17 @@ export function Reference({ b, c, close, open, jump }: Props & { jump: Jump }) {
             {b.cards
               .filter((card) => card.kind === tab)
               .map((card) => (
-                <button key={card.id} className="card" onClick={() => open({ type: 'card', card })}>
+                <button
+                  key={card.id}
+                  className="card"
+                  onClick={() =>
+                    open(
+                      card.kind === '角色'
+                        ? { type: 'people', view: '人物档案', id: card.id }
+                        : { type: 'card', card },
+                    )
+                  }
+                >
                   <span className="cardHead">
                     {tab === '角色' && <Avatar card={card} />}
                     <b className="truncate">{card.name}</b>
@@ -250,7 +279,7 @@ export function Reference({ b, c, close, open, jump }: Props & { jump: Jump }) {
                         {card.tag}
                       </span>
                     )}
-                    <PenLine />
+                    {tab === '角色' ? <ChevronRight /> : <PenLine />}
                   </span>
                   {card.note && <span className="note">{card.note}</span>}
                 </button>

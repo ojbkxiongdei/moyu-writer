@@ -28,6 +28,7 @@ import { Directory, Reference } from './Panels'
 import { Writer, prefs } from './Writer'
 import { Dialogs } from './Dialogs'
 import './styles.css'
+import './people.css'
 
 function Exports({ b }: { b: Book }) {
   return (
