@@ -1,6 +1,6 @@
 # 墨屿 · 小说创作
 
-[打开写作台](https://yqqqqqqqq77.github.io/moyu-writer/)　·　[四款开源平台调研与用户痛点](docs/research.md)　·　[示例小说插画](docs/artwork.md)
+[打开写作台](https://ojbkxiongdei.github.io/moyu-writer/)　·　[四款开源平台调研与用户痛点](docs/research.md)　·　[示例小说插画](docs/artwork.md)
 
 一款面向中文长篇作者的浏览器写作工具。正文居中，左边按卷章浏览，右边随时查阅人物、章纲、设定和笔记。手机可从顶部打开目录与创作助手。
 
