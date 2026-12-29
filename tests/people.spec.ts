@@ -23,9 +23,7 @@ test('从空书创建人物，按别名定位正文，修改姓名并清除关�
   await field(page, '姓名').fill('陈闻')
   await field(page, '别名').fill('老陈、陈先生')
   await field(page, '所属阵营').fill('书局')
-  await page
-    .locator('.profileForm input[type=file]')
-    .setInputFiles(path.resolve('public/art/night.webp'))
+  await field(page, '头像图片').setInputFiles(path.resolve('public/art/night.webp'))
   await expect(page.locator('.uploadFace img')).toBeVisible()
   await btn(page, '保存').click()
   await page.locator('.appearance').first().click()
@@ -127,14 +125,108 @@ async function backup(page: Page) {
 }
 async function loadBook(page: Page, data: unknown) {
   await btn(page, '我的书架').click()
-  await page
-    .locator('dialog input[type=file]')
-    .setInputFiles({
-      name: '书.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(data)),
-    })
+  await page.locator('dialog input[type=file]').setInputFiles({
+    name: '书.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  })
 }
+
+async function uploadView(page: Page, label: string, image: string) {
+  const chooser = page.waitForEvent('filechooser')
+  await btn(page, label).click()
+  await (await chooser).setFiles(path.resolve('public/art/' + image))
+  await expect(field(page, '三视图图片')).toBeEnabled()
+}
+
+test('三视图保留画幅，替换失败和取消移除保留原图，整书备份独立还原', async ({ page }) => {
+  await btn(page, '人物库').click()
+  await btn(page, '编辑人物').click()
+  await field(page, '头像图片').setInputFiles(path.resolve('public/art/night.webp'))
+  await expect(page.locator('.uploadFace img')).toBeVisible()
+  await btn(page, '保存').click()
+  const portrait = await page.locator('.profileHero img').getAttribute('src')
+  await btn(page, '添加三视图').click()
+  await uploadView(page, '上传三视图整图', 'hills.webp')
+  await btn(page, '保存三视图').click()
+  const tile = btn(page, '查看三视图整图')
+  const src = await tile.locator('img').getAttribute('src')
+  await expect(page.locator('.profileHero img')).toHaveAttribute('src', portrait!)
+  await tile.click()
+  const image = page.locator('.viewZoom img')
+  await expect(image).toBeVisible()
+  expect(await image.evaluate((el: HTMLImageElement) => el.naturalWidth > el.naturalHeight)).toBe(true)
+  await btn(page, '查看实际尺寸').click()
+  await expect(btn(page, '适应窗口')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await btn(page, '管理三视图').click()
+  await field(page, '三视图图片').setInputFiles({
+    name: 'broken.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('bad image'),
+  })
+  await expect(page.getByRole('alert')).toContainText('无法读取图片')
+  await expect(btn(page, '更换三视图整图').locator('img')).toHaveAttribute('src', src!)
+  await btn(page, '移除三视图整图').click()
+  await btn(page, '取消').click()
+  await expect(tile.locator('img')).toHaveAttribute('src', src!)
+  await page.locator('.personRows button').nth(1).click()
+  await expect(tile).toHaveCount(0)
+  await btn(page, '关闭人物库').click()
+  await saved(page)
+  await page.reload()
+  await btn(page, '人物库').click()
+  await expect(tile.locator('img')).toHaveAttribute('src', src!)
+  await btn(page, '关闭人物库').click()
+  const original = await backup(page)
+  expect(original.book.cards[0].turnaround.sheet).toBe(src)
+  await loadBook(page, original)
+  await btn(page, '人物库').click()
+  await expect(tile.locator('img')).toHaveAttribute('src', src!)
+  await btn(page, '管理三视图').click()
+  await btn(page, '移除三视图整图').click()
+  await btn(page, '保存三视图').click()
+  await expect(btn(page, '添加三视图')).toBeVisible()
+  await btn(page, '关闭人物库').click()
+  await saved(page)
+  await page.reload()
+  expect((await backup(page)).book.cards[0].turnaround).toBeUndefined()
+  original.book.cards[0].turnaround.sheet = 'https://example.com/remote.jpg'
+  await loadBook(page, original)
+  await expect(page.getByRole('alert')).toContainText('无法导入')
+})
+
+test('手机新增人物分角度上传，替换侧面、移除背面后刷新保留', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 760 })
+  await btn(page, '打开创作助手').click()
+  await btn(page, '人物库').click()
+  await btn(page, '新增人物').click()
+  await field(page, '姓名').fill('青黛')
+  await page.locator('.viewDetails summary').click()
+  for (const view of ['正面', '侧面', '背面']) await uploadView(page, '上传' + view, 'night.webp')
+  await btn(page, '保存').click()
+  await expect(page.locator('.viewTile')).toHaveCount(3)
+  const side = btn(page, '查看侧面').locator('img')
+  const before = await side.getAttribute('src')
+  await btn(page, '管理三视图').click()
+  await uploadView(page, '更换侧面', 'hills.webp')
+  await btn(page, '移除背面').click()
+  await btn(page, '保存三视图').click()
+  await expect(side).not.toHaveAttribute('src', before!)
+  await expect(page.locator('.sheet').evaluate((e) => e.scrollWidth <= e.clientWidth)).resolves.toBe(
+    true,
+  )
+  await btn(page, '关闭人物库').click()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await saved(page)
+  await page.reload()
+  await btn(page, '人物库').click()
+  await field(page, '搜索人物').fill('青黛')
+  await expect(btn(page, '查看正面').locator('img')).toHaveAttribute('src', before!)
+  await expect(side).toBeVisible()
+  await expect(side).not.toHaveAttribute('src', before!)
+  await expect(btn(page, '查看背面')).toHaveCount(0)
+})
 
 test('整书备份重建人物引用，兼容无关系旧版本，拒绝无效引用', async ({ page }) => {
   const original = await backup(page)

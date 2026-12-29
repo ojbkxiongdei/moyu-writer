@@ -23,6 +23,7 @@ import { useLibrary } from './library'
 import { mentions, related, displayNames, shortestChain, newPerson } from './relationships'
 import { PersonSelect, ProfileForm, RelationForm } from './Forms'
 import { Graph } from './Graph'
+import { TurnaroundSection } from './Turnaround'
 
 const views = [
   ['人物档案', UsersRound],
@@ -309,6 +310,7 @@ export function People({ b, initial, id, close, jump }: Props) {
                     <span>编辑</span>
                   </button>
                 </div>
+                <TurnaroundSection card={person} key={person.id} />
                 <section className="biography">
                   <div className="sectionHeading">
                     <UserRound />

@@ -3,6 +3,8 @@ import { ArrowRight, ArrowLeftRight, ImagePlus, Trash2 } from 'lucide-react'
 import { type Book, type Card, type Relation } from './model'
 import { editBook } from './library'
 import { Avatar } from './ui'
+import { imageTypes, photo } from './images'
+import { TurnaroundFields } from './Turnaround'
 import { related, displayNames } from './relationships'
 
 function Remove({ label, warning, remove }: { label: string; warning: string; remove: () => void }) {
@@ -25,20 +27,6 @@ function Remove({ label, warning, remove }: { label: string; warning: string; re
       {label}
     </button>
   )
-}
-
-async function photo(file: File) {
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024)
-    throw Error()
-  const image = await createImageBitmap(file)
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 192
-  const side = Math.min(image.width, image.height)
-  canvas
-    .getContext('2d')!
-    .drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 192, 192)
-  image.close()
-  return canvas.toDataURL('image/jpeg', 0.84)
 }
 
 export function ProfileForm({ card, b, done }: { card: Card; b: Book; done: (id?: string) => void }) {
@@ -108,7 +96,7 @@ export function ProfileForm({ card, b, done }: { card: Card; b: Book; done: (id?
           ref={upload}
           type="file"
           aria-label="头像图片"
-          accept="image/png,image/jpeg,image/webp"
+          accept={imageTypes}
           onChange={async (e) => {
             const file = e.target.files?.[0]
             if (!file) return
@@ -116,7 +104,7 @@ export function ProfileForm({ card, b, done }: { card: Card; b: Book; done: (id?
             working(true)
             fail(false)
             try {
-              const portrait = await photo(file)
+              const portrait = await photo(file, 'portrait')
               set((old) => ({ ...old, portrait, avatar: undefined }))
             } catch {
               fail(true)
@@ -127,6 +115,15 @@ export function ProfileForm({ card, b, done }: { card: Card; b: Book; done: (id?
         />
       </div>
       {failed && <p role="alert">请使用 10 MB 以内的 PNG、JPG 或 WebP 图片。</p>}
+      <details className="viewDetails">
+        <summary>人物三视图{person.turnaround ? '（已添加）' : ''}</summary>
+        <TurnaroundFields
+          value={person.turnaround}
+          change={(turnaround) => set((old) => ({ ...old, turnaround }))}
+          busy={busy}
+          working={working}
+        />
+      </details>
       <div className="personFields">
         {(
           [

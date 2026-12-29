@@ -22,6 +22,17 @@ const chapterSchema = z.object({
   history: z.array(snapshot).max(30),
   deleted: z.boolean(),
 })
+const viewImage = str
+  .max(4_200_000)
+  .regex(/^data:image\/(?:webp|png);base64,[A-Za-z0-9+/]+={0,2}$/)
+  .optional()
+const turnaround = z.object({
+  sheet: viewImage,
+  front: viewImage,
+  side: viewImage,
+  back: viewImage,
+})
+export type Turnaround = z.infer<typeof turnaround>
 const cardSchema = z.object({
   id: str,
   kind: z.enum(categories),
@@ -33,6 +44,7 @@ const cardSchema = z.object({
     .max(180000)
     .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/)
     .optional(),
+  turnaround: turnaround.optional(),
   aliases: str.optional(),
   age: str.optional(),
   identity: str.optional(),

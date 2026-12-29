@@ -1,12 +1,14 @@
 import { openDB } from 'idb'
 import { useSyncExternalStore } from 'react'
-import { defaults, type Library, type Book, type Chapter } from './model'
+import { defaults, type Library, type Book, type Card, type Chapter } from './model'
 import { example, withExampleProfiles } from './sample'
 
+type StoredCard = Omit<Card, 'turnaround'> & { hasTurnaround?: boolean }
 type Index = Omit<Library, 'books'> & {
   revision: number
-  books: (Omit<Book, 'chapters'> & { chapters: string[] })[]
+  books: (Omit<Book, 'chapters' | 'cards'> & { chapters: string[]; cards: StoredCard[] })[]
 }
+const imageKey = (id: string) => 'turnaround:' + id
 type State = { library: Library; status: 'saving' | 'saved' | 'conflict' | 'error' }
 let state: State
 let saved: Library | undefined
@@ -39,7 +41,15 @@ export async function start() {
       index.books.map(async (b) => {
         const chapters: Chapter[] = await Promise.all(b.chapters.map((id) => tx.store.get(id)))
         if (!chapters.every(Boolean)) throw Error('Missing chapter')
-        const book = { ...b, chapters, relations: b.relations ?? [] }
+        const cards: Card[] = await Promise.all(
+          b.cards.map(async ({ hasTurnaround, ...card }) => {
+            if (!hasTurnaround) return card
+            const turnaround = await tx.store.get(imageKey(card.id))
+            if (!turnaround) throw Error('Missing turnaround')
+            return { ...card, turnaround }
+          }),
+        )
+        const book = { ...b, cards, chapters, relations: b.relations ?? [] }
         return b.relations === undefined ? withExampleProfiles(book) : book
       }),
     )
@@ -70,10 +80,25 @@ async function persist() {
       const previous = new Set(saved?.books.flatMap((b) => b.chapters))
       const dirty = next.books.flatMap((b) => b.chapters).filter((c) => !previous.has(c))
       const ids = new Set(next.books.flatMap((b) => b.chapters.map((c) => c.id)))
+      // 三视图单独存放，编辑正文时不重复读写图片。
+      const previousImages = new Map(
+        saved?.books.flatMap((b) =>
+          b.cards.filter((c) => c.turnaround).map((c) => [c.id, c.turnaround] as const),
+        ),
+      )
+      const images = new Map<string, NonNullable<Card['turnaround']>>()
       const index: Index = {
         ...next,
         revision: revision + 1,
-        books: next.books.map((b) => ({ ...b, chapters: b.chapters.map((c) => c.id) })),
+        books: next.books.map((b) => ({
+          ...b,
+          chapters: b.chapters.map((c) => c.id),
+          cards: b.cards.map(({ turnaround, ...card }) => {
+            if (!turnaround) return card
+            images.set(card.id, turnaround)
+            return { ...card, hasTurnaround: true }
+          }),
+        })),
       }
       const tx = local.transaction('library', 'readwrite')
       if (((await tx.store.get('index'))?.revision ?? 0) !== revision) {
@@ -85,6 +110,12 @@ async function persist() {
         ...dirty.map((c) => tx.store.put(c, c.id)),
       ]
       for (const c of previous) if (!ids.has(c.id)) requests.push(tx.store.delete(c.id))
+      for (const [id, views] of images) {
+        if (previousImages.get(id) !== views) requests.push(tx.store.put(views, imageKey(id)))
+      }
+      for (const id of previousImages.keys()) {
+        if (!images.has(id)) requests.push(tx.store.delete(imageKey(id)))
+      }
       await Promise.all([...requests, tx.done])
       saved = next
       revision++

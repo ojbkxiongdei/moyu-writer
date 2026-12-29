@@ -274,9 +274,141 @@ dialog.studio {
   padding: 19px 2px 0;
   border-top: 1px solid var(--stroke);
 }
-.sheet .biography {
+.sheet .turnaround {
   border: 0;
   padding: 0 2px;
+}
+.turnaround .sectionHeading {
+  margin-bottom: 0;
+}
+.viewDetails {
+  margin: 12px 0;
+}
+.viewDetails summary {
+  cursor: pointer;
+  line-height: 34px;
+  color: var(--accent);
+}
+.viewFields {
+  display: grid;
+  gap: 12px;
+  font-size: 13px;
+}
+.viewFields p:not([role='alert']) {
+  color: var(--sub);
+}
+.viewAngles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.viewSlot {
+  position: relative;
+}
+.viewSlot > button:first-child,
+.viewTile {
+  display: flex;
+  width: 100%;
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+  color: var(--accent);
+  flex-direction: column;
+  min-height: 96px;
+}
+.viewSlot > button:first-child:hover,
+.viewTile:hover {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.viewSlot > button:first-child {
+  height: 100%;
+  padding: 12px 0;
+}
+.viewSlot img,
+.viewTile img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
+  height: 118px;
+}
+.viewSlot .icon {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  border-radius: 50%;
+}
+.viewTile {
+  position: relative;
+  cursor: zoom-in;
+  border-style: solid;
+}
+.viewTile img {
+  height: min(260px, 32dvh);
+}
+.viewTile span {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #171332ba;
+  font-size: 12px;
+  color: white;
+}
+.viewTile span svg {
+  width: 13px;
+}
+.turnaround > .viewTile,
+.turnaround > .viewAngles {
+  margin-top: 10px;
+}
+dialog:has(> .dialogBody > .viewZoom) {
+  max-width: 96vw;
+  max-height: 96dvh;
+}
+.dialogBody:has(> .viewZoom) h2 {
+  overflow-wrap: anywhere;
+}
+.viewZoom {
+  --image-height: calc(96dvh - 140px);
+  max-height: var(--image-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viewHint {
+  color: var(--sub);
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+}
+.viewZoom button {
+  display: block;
+  padding: 0;
+  width: 100%;
+  cursor: zoom-in;
+}
+.viewZoom img {
+  display: block;
+  width: 100%;
+  max-height: var(--image-height);
+  object-fit: contain;
+}
+.viewZoom button[aria-pressed='true'] {
+  width: max-content;
+  margin: auto;
+  cursor: zoom-out;
+}
+.viewZoom button[aria-pressed='true'] img {
+  max-height: none;
+  width: auto;
 }
 .sectionHeading {
   display: flex;
@@ -893,8 +1025,11 @@ dialog.studio {
     margin-top: 13px;
     padding-top: 13px;
   }
-  .sheet .biography {
-    margin-top: 3px;
+  .viewTile img {
+    height: 155px;
+  }
+  .viewAngles {
+    gap: 6px;
   }
   .profileForm .portraits {
     gap: 4px;
