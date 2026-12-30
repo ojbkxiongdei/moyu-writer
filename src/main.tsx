@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import {
   LibraryBig,
+  LayoutGrid,
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
@@ -173,6 +174,16 @@ function App() {
           </span>
         )}
         <i />
+        <button
+          className="sitesButton"
+          title="关联网站"
+          aria-label="关联网站"
+          aria-haspopup="dialog"
+          onClick={() => open('sites')}
+        >
+          <LayoutGrid />
+          <span>关联网站</span>
+        </button>
         <IconButton
           icon={Search}
           className="mobileOnly"

@@ -7,6 +7,7 @@ import type { PeopleView } from './People'
 export type Pane =
   | 'shelf'
   | 'settings'
+  | 'sites'
   | 'search'
   | 'history'
   | 'goal'

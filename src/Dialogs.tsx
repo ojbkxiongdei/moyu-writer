@@ -4,6 +4,7 @@ import {
   Upload,
   ChevronRight,
   Ellipsis,
+  ExternalLink,
   RotateCcw,
   Check,
   Save,
@@ -611,12 +612,21 @@ function Manage(props: Props) {
   )
 }
 
+const relatedSites = [
+  ['健身训练', 'https://ojbkxiongdei.github.io/core40/#home'],
+  ['生活安全', 'https://ojbkxiongdei.github.io/safe-life/#top'],
+  ['小说创作台（本站）', 'https://ojbkxiongdei.github.io/moyu-writer/'],
+  ['AWS 与 SRE 实战教学与服务', 'https://ojbkxiongdei.github.io/cloudops-lab/'],
+  ['安全漏洞', 'https://ojbkxiongdei.github.io/vulnscope/'],
+]
+
 const titles = {
   shelf: '我的书架',
   history: '历史版本',
   search: '全书搜索',
   trash: '回收站',
   settings: '写作设置',
+  sites: '关联网站',
   goal: '章节目标',
   addBook: '新建作品',
   addChapter: '新建章节',
@@ -655,6 +665,15 @@ export function Dialogs(props: Props) {
         <Trash {...props} />
       ) : type === 'settings' ? (
         <Preferences />
+      ) : type === 'sites' ? (
+        <div className="siteList">
+          {relatedSites.map(([label, url]) => (
+            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+              {label}
+              <ExternalLink aria-hidden="true" />
+            </a>
+          ))}
+        </div>
       ) : (
         <Manage {...props} />
       )}

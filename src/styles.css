@@ -294,6 +294,30 @@ header .icon svg {
   width: 19px;
   height: 19px;
 }
+.sitesButton {
+  color: var(--soft);
+  flex: none;
+}
+.siteList {
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+}
+.siteList a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.siteList a + a {
+  border-top: 1px solid var(--stroke);
+}
+.siteList a:hover {
+  background: var(--panel);
+  text-decoration: underline;
+}
 header .focusBtn {
   margin: 0 5px 0 10px;
   color: var(--soft);
@@ -1222,6 +1246,9 @@ details summary {
   }
 }
 @media (max-width: 1210px) {
+  .sitesButton span {
+    display: none;
+  }
   .paperScroll {
     padding-inline: 35px;
   }
@@ -1393,7 +1420,8 @@ details summary {
     max-width: 31vw;
     padding: 0 5px;
   }
-  header button.icon {
+  header button.icon,
+  header .sitesButton {
     width: 34px;
     height: 40px;
   }
